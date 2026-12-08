@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Lab Sel Elektrolisis — Bebas Eksplorasi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-inner: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --cathode: #f43f5e;
+      --anode: #3b82f6;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 1.5rem 1rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      font-size: 1.95rem;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .mode-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select, input[type="text"], input[type="color"] {
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    input[type="color"] {
+      height: 42px;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    button.action-btn {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-start {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-start:hover {
+      background: #34d399;
+    }
+
+    .btn-reset {
+      background: #475569;
+      color: var(--text);
+    }
+
+    .btn-reset:hover {
+      background: #64748b;
+    }
+
+    /* Visual Tabung U */
+    .lab-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .battery {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #334155;
+      padding: 0.45rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid #475569;
+    }
+
+    .pole-neg { color: #fb7185; }
+    .pole-pos { color: #60a5fa; }
+
+    .u-tube-wrapper {
+      position: relative;
+      width: 290px;
+      height: 255px;
+      margin-top: 0.5rem;
+    }
+
+    .wire-left, .wire-right {
+      position: absolute;
+      top: -10px;
+      width: 3px;
+      height: 45px;
+    }
+    .wire-left { left: 62px; background: var(--cathode); }
+    .wire-right { right: 62px; background: var(--anode); }
+
+    .electrode {
+      position: absolute;
+      top: 28px;
+      width: 15px;
+      height: 115px;
+      background: #334155;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 4px;
+      z-index: 3;
+      transition: all 2.5s ease;
+    }
+    .electrode.cathode { left: 56px; }
+    .electrode.anode { right: 56px; }
+
+    .electrode-tag {
+      position: absolute;
+      top: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .tag-cat { left: 6px; background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .tag-ano { right: 6px; background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+
+    .u-tube {
+      position: absolute;
+      top: 52px;
+      left: 35px;
+      width: 220px;
+      height: 185px;
+      border: 4px solid rgba(255, 255, 255, 0.35);
+      border-top: none;
+      border-radius: 0 0 110px 110px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .u-tube-inner {
+      position: absolute;
+      top: 0;
+      left: 60px;
+      width: 92px;
+      height: 112px;
+      background: var(--card);
+      border: 4px solid rgba(255, 255, 255, 0.35);
+      border-top: none;
+      border-radius: 0 0 46px 46px;
+      z-index: 2;
+    }
+
+    .solution-half {
+      width: 50%;
+      height: 100%;
+      transition: background-color 2.5s ease;
+    }
+
+    .metal-deposit {
+      position: absolute;
+      bottom: 0;
+      left: -2px;
+      width: 17px;
+      height: 0%;
+      border-radius: 3px;
+      transition: height 2.5s ease, background-color 1s ease;
+    }
+
+    .bubbles {
+      position: absolute;
+      top: 56px;
+      width: 42px;
+      height: 85px;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .bubbles.cat-b { left: 42px; }
+    .bubbles.ano-b { right: 42px; }
+    .bubbles.active { opacity: 1; }
+
+    .bubble {
+      position: absolute;
+      bottom: 0;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      animation: rise 1.4s infinite ease-in;
+    }
+    .bubble:nth-child(1) { left: 8px; animation-delay: 0s; }
+    .bubble:nth-child(2) { left: 20px; animation-delay: 0.35s; width: 8px; height: 8px; }
+    .bubble:nth-child(3) { left: 28px; animation-delay: 0.7s; }
+    .bubble:nth-child(4) { left: 14px; animation-delay: 1.05s; }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.95; }
+      100% { transform: translateY(-78px) scale(1.25); opacity: 0; }
+    }
+
+    .obs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .obs-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.88rem;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .rx-box {
+      background: var(--card-inner);
+      border-left: 4px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 0.8rem;
+    }
+    .rx-box.cat { border-left-color: var(--cathode); }
+    .rx-box.ano { border-left-color: var(--anode); }
+    .rx-box.tot { border-left-color: var(--success); }
+
+    .rx-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .rx-formula {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fde047;
+      word-break: break-word;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .badge-info {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚗️ Virtual Lab: Praktikum Sel Elektrolisis</h1>
+      <p>Bebas Atur Larutan, Jenis Elektroda (Inert / Aktif), dan Indikator Warna Sesuai Keinginanmu!</p>
+    </header>
+
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabAuto" onclick="switchMode('auto')">🧪 Mode Kombinasi Bebas (Otomatis)</button>
+      <button class="tab-btn" id="tabCustom" onclick="switchMode('custom')">✏️ Mode Custom Input (Tulis Sendiri)</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- PANEL KIRI: KONTROL -->
+      <div class="card">
+        <h2>⚙️ Konfigurasi Praktikum</h2>
+
+        <!-- MODE OTOMATIS TANPA BATASAN KOMBINASI -->
+        <div id="autoPanel">
+          <span class="badge-info">💡 Bebas pasangkan Kation, Anion, Elektroda & Indikator apa saja!</span>
+
+          <div class="form-grid">
+            <div class="control-group">
+              <label for="cationSelect">Kation (Ion Positif)</label>
+              <select id="cationSelect" onchange="updateSimulationPreview()">
+                <option value="Na">Na⁺ (Natrium - Gol IA)</option>
+                <option value="K">K⁺ (Kalium - Gol IA)</option>
+                <option value="Ca">Ca²⁺ (Kalsium - Gol IIA)</option>
+                <option value="Mg">Mg²⁺ (Magnesium - Gol IIA)</option>
+                <option value="Al">Al³⁺ (Aluminium - Gol IIIA)</option>
+                <option value="H">H⁺ (Asam Kuat)</option>
+                <option value="Zn">Zn²⁺ (Seng)</option>
+                <option value="Fe">Fe²⁺ (Besi II)</option>
+                <option value="Ni">Ni²⁺ (Nikel)</option>
+                <option value="Cu">Cu²⁺ (Tembaga II)</option>
+                <option value="Ag">Ag⁺ (Perak)</option>
+                <option value="Au">Au³⁺ (Emas III)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="anionSelect">Anion (Ion Negatif)</label>
+              <select id="anionSelect" onchange="updateSimulationPreview()">
+                <option value="Cl">Cl⁻ (Klorida - Halida)</option>
+                <option value="Br">Br⁻ (Bromida - Halida)</option>
+                <option value="I">I⁻ (Iodida - Halida)</option>
+                <option value="OH">OH⁻ (Hidroksida - Basa)</option>
+                <option value="SO4">SO₄²⁻ (Sulfat - Sisa Asam Oksi)</option>
+                <option value="NO3">NO₃⁻ (Nitrat - Sisa Asam Oksi)</option>
+                <option value="CO3">CO₃²⁻ (Karbonat - Sisa Asam Oksi)</option>
+                <option value="PO4">PO₄³⁻ (Fosfat - Sisa Asam Oksi)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="control-group">
+              <label for="cathodeElSelect">Elektroda Katoda (-)</label>
+              <select id="cathodeElSelect" onchange="updateSimulationPreview()">
+                <option value="C">Karbon / Grafit (C) — Inert</option>
+                <option value="Pt">Platina (Pt) — Inert</option>
+                <option value="Au_el">Emas (Au) — Inert</option>
+                <option value="Cu_el">Tembaga (Cu)</option>
+                <option value="Fe_el">Besi (Fe)</option>
+                <option value="Zn_el">Seng (Zn)</option>
+                <option value="Ag_el">Perak (Ag)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="anodeElSelect">Elektroda Anoda (+)</label>
+              <select id="anodeElSelect" onchange="updateSimulationPreview()">
+                <option value="C">Karbon / Grafit (C) — Inert</option>
+                <option value="Pt">Platina (Pt) — Inert</option>
+                <option value="Au_el">Emas (Au) — Inert</option>
+                <option value="Cu_el">Tembaga (Cu) — Aktif</option>
+                <option value="Fe_el">Besi (Fe) — Aktif</option>
+                <option value="Zn_el">Seng (Zn) — Aktif</option>
+                <option value="Ag_el">Perak (Ag) — Aktif</option>
+                <option value="Ni_el">Nikel (Ni) — Aktif</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="control-group">
+              <label for="stateSelect">Wujud Elektrolit</label>
+              <select id="stateSelect" onchange="updateSimulationPreview()">
+                <option value="aq">Larutan (aq) — Mengandung Air (H₂O)</option>
+                <option value="l">Lelehan / Leburan (l) — Tanpa Air</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="indicatorSelect">Jenis Indikator</label>
+              <select id="indicatorSelect" onchange="updateSimulationPreview()">
+                <option value="pp">Fenolftalein (PP)</option>
+                <option value="amilum">Amilum / Kanji</option>
+                <option value="lakmus_merah">Lakmus Merah</option>
+                <option value="lakmus_biru">Lakmus Biru</option>
+                <option value="universal">Indikator Universal</option>
+                <option value="btb">Bromtimol Biru (BTB)</option>
+                <option value="none">Tanpa Indikator (Warna Alami)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE CUSTOM INPUT BEBAS -->
+        <div id="customPanel" class="hidden">
+          <span class="badge-info">✏️ Tulis sendiri larutan, elektroda, persamaan reaksi & warnanya!</span>
+
+          <div class="form-grid">
+            <div class="control-group">
+              <label>Nama Larutan & Indikator</label>
+              <input type="text" id="custTitle" value="Larutan MgBr₂ + Indikator PP" />
+            </div>
+            <div class="control-group">
+              <label>Jenis Elektroda (Katoda / Anoda)</label>
+              <input type="text" id="custElectrode" value="Karbon (C)
